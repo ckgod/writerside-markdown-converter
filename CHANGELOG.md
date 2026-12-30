@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+### Added
+
+- Support for Anthropic Claude, OpenAI, and OpenAI-compatible servers such as OpenRouter, Ollama, and LM Studio, in addition to Google Gemini
+- Choice of the model, with a list that is loaded from the provider
+- Conversion of a Markdown file or a selection directly in the editor, with a side-by-side review
+- Automatic check of the result, with one round of corrections by the AI
+- The result appears while it is being written, and a conversion can be cancelled
+
+### Changed
+
+- Rewrote the instructions for current AI models. They are now part of the repository.
+- API keys are kept in the password storage of the IDE. An existing Gemini key moves there automatically.
+- Error messages state the reason and what to do about it
+- The plugin requires an IDE of version 2025.3 or later
+
+### Fixed
+
+- A request without a response no longer runs forever
+- Text such as `[TRANS_MODE]` in a document is no longer replaced
+
 ## [2.1.0] - 2025-11-27
 
 ### Added
@@ -24,7 +44,7 @@
 
 ### Changed
 
-- Change API Key Storage Strategy from PasswordSafe to PropertiesComponent
+- Change the color of the tool window icon
 
 ## [2.0.1] - 2025-08-21
 

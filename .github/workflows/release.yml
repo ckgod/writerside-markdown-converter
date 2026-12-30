@@ -48,12 +48,11 @@ jobs:
       - name: Export Properties
         id: properties
         shell: bash
+        env:
+          RELEASE_BODY: ${{ github.event.release.body }}
         run: |
-          CHANGELOG="$(cat << 'EOM' | sed -e 's/^[[:space:]]*$//g' -e '/./,$!d'
-          ${{ github.event.release.body }}
-          EOM
-          )"
-          
+          CHANGELOG="$(printf '%s\n' "$RELEASE_BODY" | sed -e 's/^[[:space:]]*$//g' -e '/./,$!d')"
+
           echo "changelog<<EOF" >> $GITHUB_OUTPUT
           echo "$CHANGELOG" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
@@ -65,18 +64,6 @@ jobs:
           CHANGELOG: ${{ steps.properties.outputs.changelog }}
         run: |
           ./gradlew patchChangelog --release-note="$CHANGELOG"
-
-      # Create prompt file from secret
-      - name: Create prompt file from secret
-        run: |
-          mkdir -p ./src/main/resources/prompts
-          echo '${{ secrets.PROMPT_HEADER }}' > ./src/main/resources/prompts/prompt_instruction_header.txt
-          echo '${{ secrets.PROMPT_PERSONA }}' > ./src/main/resources/prompts/prompt_persona.txt
-          echo '${{ secrets.PROMPT_TASK_DIRECTIVE }}' > ./src/main/resources/prompts/prompt_task_directive.txt
-          echo '${{ secrets.PROMPT_RULE_BASIC }}' > ./src/main/resources/prompts/prompt_processing_rules_basic.txt
-          echo '${{ secrets.PROMPT_RULE_ADVANCED }}' > ./src/main/resources/prompts/prompt_processing_rules_advanced.txt
-          echo '${{ secrets.PROMPT_SECURITY_OUTPUT_CONTROL }}' > ./src/main/resources/prompts/prompt_security_output_control.txt
-          echo '${{ secrets.PROMPT_FOOTER }}' > ./src/main/resources/prompts/prompt_instruction_footer.txt
 
       # Publish the plugin to JetBrains Marketplace
       - name: Publish Plugin

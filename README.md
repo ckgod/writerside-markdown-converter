@@ -7,23 +7,34 @@
 
 -----
 
-An intelligent plugin that converts plain text or Markdown into a format optimized for JetBrains Writerside. Powered by the Google Gemini API, it supports translating text from various languages and then converting it, streamlining the process of documenting and localizing technical articles.
+Converts plain text and Markdown into topics for JetBrains Writerside, and translates them on the way if you like. The plugin works with the AI provider of your choice and checks every result before you use it.
 
-### ScreenShot
+### Screenshots
 
-<img src="https://github.com/ckgod/writerside-markdown-converter/raw/main/images/example_usage.png" width="80%" alt="example usage">
+Conversion in the editor, with a review of the changes:
+
+<img src="https://github.com/ckgod/writerside-markdown-converter/raw/main/images/example_review.png" width="80%" alt="Review of the converted text next to the current text">
+
+Conversion in the tool window:
+
+<img src="https://github.com/ckgod/writerside-markdown-converter/raw/main/images/example_usage.png" width="60%" alt="Tool window with the source on top and the converted text below">
 
 ### Features
 
-* **AI-Powered Document Conversion**: Utilizes the Google Gemini API to automatically convert text into Writerside-compliant Markdown.
-* **Multi-Language Translation & Conversion**: Supports translating text from various source languages into a selected target language before formatting.
-* **Semantic Markup Support**: Automatically converts plain text into Writerside's semantic markup elements such as `<ui-path>`, `<shortcut>`, `<warning>`, and `<tabs>`, enabling rich documentation formatting with enhanced readability and interactive components.
-* **Intuitive UI**: A dedicated Tool Window provides a seamless experience for input, conversion, and result verification all in one place.
+* **Your choice of AI**: Google Gemini, Anthropic Claude, OpenAI, or any OpenAI-compatible server such as OpenRouter, Ollama, or LM Studio. You use your own API key, and the list of models comes directly from the provider.
+* **Conversion in the editor**: Right-click a Markdown file or a selection, review the changes side by side, and apply them.
+* **Automatic check**: Finds unbalanced or unknown elements, missing heading IDs, changed code blocks, and lost links. The AI corrects them once, and the plugin lists whatever is left.
+* **Semantic markup**: Uses elements such as `<ui-path>`, `<shortcut>`, `<warning>`, and `<tabs>` where they fit the content.
+* **Translation**: Translates into 10 languages while code, links, and IDs stay as they are.
 
 ### Usage
 
-1.  Set up your Gemini API key, obtained from [Google AI Studio](https://aistudio.google.com/apikey), upon first launch.
-2.  Select the target language, input your text, and click the 'Convert' button.
+1. Open <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>Writerside Markdown Converter</kbd>, choose an AI provider, and enter your API key.
+2. Right-click a Markdown file or selected text and choose <kbd>Convert File to Writerside</kbd> or <kbd>Convert Selection to Writerside</kbd>. To convert text from elsewhere, paste it into the **Writerside Markdown Converter** tool window.
+
+The text you convert is sent to the AI provider that you chose. API keys are kept in the password storage of the IDE.
+
+Requires an IDE of version 2025.3 or later.
 
 ### Example
 
@@ -41,7 +52,7 @@ If you are using PostgreSQL, set the port to 5432.
 If you are using MySQL, set the port to 3306.
 ```
 
-**Output (Writerside Markdown, Use Semantic Markup):**
+**Output (with semantic markup):**
 
 ```
 ## Database Configuration {#database-configuration}
@@ -83,7 +94,7 @@ If you are using MySQL, set the port to 3306.
 
 ### Contribute
 
-Contributions of any kind are welcome, including bug reports, feature suggestions, or code contributions.
+Contributions of any kind are welcome, including bug reports, feature suggestions, or code contributions. The instructions for the AI are in `src/main/resources/prompts`.
 
 * [Issues](https://github.com/ckgod/writerside-markdown-converter/issues)
 * [Pull Requests](https://github.com/ckgod/writerside-markdown-converter/pulls)
