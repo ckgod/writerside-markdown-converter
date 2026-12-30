@@ -1,5 +1,6 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
@@ -28,21 +29,26 @@ repositories {
 }
 
 dependencies {
+    implementation(libs.koog.anthropic)
+    implementation(libs.koog.google)
+    implementation(libs.koog.openai)
+
     testImplementation(libs.junit)
     testImplementation(libs.opentest4j)
-    implementation(libs.google.genai)
-
-    // kotlin.stdlib.default.dependency = false
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0")
 
     intellijPlatform {
-        create(providers.gradleProperty("targetPlatform"), providers.gradleProperty("targetPlatformVersion")) {
-            this.useInstaller.set(false)
-        }
-        bundledPlugins("org.jetbrains.kotlin")
+        intellijIdea(providers.gradleProperty("targetPlatformVersion"))
         testFramework(TestFrameworkType.Platform)
-        jetbrainsRuntime()
     }
+}
+
+// The IDE provides these at runtime. A second copy inside the plugin would clash with it.
+configurations.runtimeClasspath {
+    exclude(group = "org.jetbrains.kotlin")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-bom")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core-jvm")
+    exclude(group = "org.slf4j")
 }
 
 intellijPlatform {
@@ -92,9 +98,8 @@ intellijPlatform {
 
     pluginVerification {
         ides {
-            create(providers.gradleProperty("targetPlatform"), providers.gradleProperty("targetPlatformVersion")) {
-                this.useInstaller.set(false)
-            }
+            create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("targetPlatformVersion"))
+            create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("latestPlatformVersion"))
         }
     }
 }
