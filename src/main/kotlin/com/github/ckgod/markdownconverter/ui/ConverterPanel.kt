@@ -164,6 +164,7 @@ class ConverterPanel(private val project: Project) : JPanel(BorderLayout()), Dis
         val fileType = FileTypeManager.getInstance().getFileTypeByExtension("md")
         val document = EditorFactory.getInstance().createDocument("")
         return EditorTextField(document, project, fileType, isViewer, false).apply {
+            setFontInheritedFromLAF(false)
             addSettingsProvider { editor ->
                 editor.settings.isLineNumbersShown = true
                 editor.settings.isUseSoftWraps = true

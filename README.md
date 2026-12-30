@@ -9,9 +9,15 @@
 
 Converts plain text and Markdown into topics for JetBrains Writerside, and translates them on the way if you like. The plugin works with the AI provider of your choice and checks every result before you use it.
 
-### ScreenShot
+### Screenshots
 
-<img src="https://github.com/ckgod/writerside-markdown-converter/raw/main/images/example_usage.png" width="80%" alt="example usage">
+Conversion in the editor, with a review of the changes:
+
+<img src="https://github.com/ckgod/writerside-markdown-converter/raw/main/images/example_review.png" width="80%" alt="Review of the converted text next to the current text">
+
+Conversion in the tool window:
+
+<img src="https://github.com/ckgod/writerside-markdown-converter/raw/main/images/example_usage.png" width="60%" alt="Tool window with the source on top and the converted text below">
 
 ### Features
 
