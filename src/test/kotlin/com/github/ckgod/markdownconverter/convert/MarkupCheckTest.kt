@@ -67,6 +67,20 @@ class MarkupCheckTest {
     }
 
     @Test
+    fun `accepts heading IDs in any script`() {
+        assertEquals(emptyList<String>(), problems("## 설정 {#설정}\n\n## B {collapsible=\"true\" #b}"))
+    }
+
+    @Test
+    fun `reports escaped characters inside inline code`() {
+        assertEquals(
+            listOf("The inline code `List&lt;T>` contains an escaped character. Inside backticks, write the character itself."),
+            problems("Returns `List&lt;T>`.", source = "Returns `List<T>`."),
+        )
+        assertEquals(emptyList<String>(), problems("Write `&lt;` instead."))
+    }
+
+    @Test
     fun `ignores headings and tags inside code`() {
         assertEquals(emptyList<String>(), problems("```bash\n# comment\n## not a heading <T>\n```"))
     }

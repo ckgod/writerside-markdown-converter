@@ -2,7 +2,7 @@ package com.github.ckgod.markdownconverter.ai
 
 /** [defaultModel] is only a starting point: the settings page loads the current list from the provider. */
 enum class AiProvider(val displayName: String, val defaultModel: String, val keyPageUrl: String?) {
-    GEMINI("Google Gemini", "gemini-helium", "https://aistudio.google.com/apikey"),
+    GEMINI("Google Gemini", "gemini-4-hydrogen", "https://aistudio.google.com/apikey"),
     CLAUDE("Anthropic Claude", "claude-sonnet-5-6", "https://platform.claude.com/settings/keys"),
     OPENAI("OpenAI", "gpt-6.2-sol", "https://platform.openai.com/api-keys"),
 

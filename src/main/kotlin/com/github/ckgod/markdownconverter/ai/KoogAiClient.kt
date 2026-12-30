@@ -1,6 +1,7 @@
 package com.github.ckgod.markdownconverter.ai
 
 import ai.koog.http.client.KoogHttpClient
+import ai.koog.http.client.KoogHttpClientException
 import ai.koog.prompt.dsl.prompt
 import ai.koog.prompt.executor.clients.LLMClient
 import ai.koog.prompt.executor.clients.anthropic.AnthropicClientSettings
@@ -18,21 +19,41 @@ import ai.koog.prompt.streaming.StreamFrame
 import com.github.ckgod.markdownconverter.MCBundle
 import com.github.ckgod.markdownconverter.ai.ChatTurn.Author
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** @param serverUrl replaces the public address of the provider */
 class KoogAiClient(
     private val connection: AiConnection,
     private val serverUrl: String = connection.publicUrl(),
     httpClientFactory: KoogHttpClient.Factory = IdeHttpClient.Factory(connection.authorization()),
+    private val retryDelays: List<Duration> = listOf(2.seconds, 6.seconds, 15.seconds),
 ) : AiClient {
     private val model = connection.toKoogModel()
     private val http = httpClientFactory.create(connection.provider.displayName, serverUrl, json = JSON)
 
-    override fun answer(systemPrompt: String, conversation: List<ChatTurn>): Flow<String> = flow {
+    override fun answer(systemPrompt: String, conversation: List<ChatTurn>): Flow<String> {
+        var hasText = false
+        return request(systemPrompt, conversation)
+            .onEach { hasText = true }
+            .retryWhen { error, attempt ->
+                val pause = retryDelays.getOrNull(attempt.toInt())
+                // Once text has arrived, another attempt would repeat it.
+                if (pause == null || hasText || !error.isServerOverload()) return@retryWhen false
+                delay(pause)
+                true
+            }
+            .catch { throw it.toUserFacing(connection) }
+    }
+
+    private fun request(systemPrompt: String, conversation: List<ChatTurn>): Flow<String> = flow {
         val request = prompt("writerside-conversion", LLMParams(maxTokens = connection.answerLimit())) {
             system(systemPrompt)
             conversation.forEach { turn ->
@@ -50,7 +71,7 @@ class KoogAiClient(
                 else -> Unit
             }
         }
-    }.catch { throw it.toUserFacing(connection) }
+    }
 
     override suspend fun models(): List<String> = try {
         when (connection.provider) {
@@ -130,6 +151,10 @@ private fun AiConnection.toKoogModel() = LLModel(
     id = model,
     capabilities = listOf(LLMCapability.Completion, LLMCapability.OpenAIEndpoint.Completions),
 )
+
+/** 529 is what Claude answers when it is overloaded. */
+private fun Throwable.isServerOverload(): Boolean =
+    generateSequence(this) { it.cause }.filterIsInstance<KoogHttpClientException>().any { it.statusCode in setOf(500, 502, 503, 504, 529) }
 
 private fun Throwable.toUserFacing(connection: AiConnection): Throwable = when (this) {
     is AiException, is CancellationException -> this

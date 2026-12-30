@@ -4,7 +4,8 @@ package com.github.ckgod.markdownconverter.convert
 internal object MarkupCheck {
     private val TAG = Regex("""<(/?)([A-Za-z][A-Za-z0-9-]*)((?:\s+[^<>]*?)?)(/?)>""")
     private val HEADING = Regex("""^(#{1,6})\s+(.*?)\s*$""")
-    private val HEADING_ID = Regex("""\{[^}]*(?:#|\bid=")([\w.-]+)"?[^}]*}\s*$""")
+    private val HEADING_ID = Regex("""\{(?:[^}]*\s)?(?:#|id=")([^\s"}]+)"?[^}]*}\s*$""")
+    private val ENTITY = Regex("""&(?:lt|gt|amp|quot);""")
     private val LINK = Regex("""]\(\s*<?([^)\s>]+)""")
 
     /** Elements that HTML allows without a closing tag; Writerside requires `<br/>`. */
@@ -34,6 +35,7 @@ internal object MarkupCheck {
             addAll(elementProblems(after.prose))
             addAll(headingProblems(after.prose))
             addAll(lostCode(before, after))
+            addAll(escapedCode(before, after))
             addAll(lostLinks(before.prose, converted))
         }.distinct()
     }
@@ -83,6 +85,11 @@ internal object MarkupCheck {
             "The code block that starts with `${code.lineSequence().first().trim().take(60)}` was changed or is missing."
         }
     }
+
+    /** Entities aren't decoded inside backticks, so the reader would see them. */
+    private fun escapedCode(before: MarkdownCode, after: MarkdownCode): List<String> =
+        after.inlineCode.filter { it.contains(ENTITY) && it !in before.inlineCode }
+            .map { "The inline code $it contains an escaped character. Inside backticks, write the character itself." }
 
     /** Ignores the indentation that a block gains or loses when it moves into or out of a list. */
     private fun normalizeCode(code: String): String =

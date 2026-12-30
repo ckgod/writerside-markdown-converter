@@ -53,7 +53,10 @@ class KoogAiClientTest {
     private val url get() = "http://127.0.0.1:${server.address.port}"
 
     private fun client(provider: AiProvider, key: String = "secret") =
-        AiConnection(provider, "model-x", key, "$url/v1").let { KoogAiClient(it, if (provider == AiProvider.COMPATIBLE) it.baseUrl else url) }
+        AiConnection(provider, "model-x", key, "$url/v1").let { connection ->
+            val serverUrl = if (provider == AiProvider.COMPATIBLE) connection.baseUrl else url
+            KoogAiClient(connection, serverUrl, retryDelays = listOf(10.milliseconds, 10.milliseconds))
+        }
 
     private fun ask(client: AiClient): String = runBlocking {
         withTimeout(10.seconds) {
@@ -196,6 +199,21 @@ class KoogAiClientTest {
     }
 
     @Test
+    fun `tries again while the server is overloaded`() {
+        var requests = 0
+        respond = { exchange ->
+            val isReady = ++requests == 3
+            exchange.sendResponseHeaders(if (isReady) 200 else 503, 0)
+            exchange.responseBody.write((if (isReady) geminiStream("STOP") else "{}").toByteArray())
+        }
+        assertEquals("안녕 <tabs>", ask(client(AiProvider.GEMINI)))
+
+        requests = -10
+        assertTrue("has a problem" in failure(client(AiProvider.GEMINI)))
+        assertEquals(-7, requests)
+    }
+
+    @Test
     fun `reports errors in the middle of a stream`() {
         answer(200, "data: {\"error\":{\"message\":\"Provider crashed\",\"code\":502}}\n\n")
         assertTrue("Provider crashed" in failure(client(AiProvider.COMPATIBLE)))
@@ -233,8 +251,8 @@ class KoogAiClientTest {
 
     @Test
     fun `lists models that can convert text`() = runBlocking {
-        answer(200, """{"models":[{"name":"models/gemini-helium","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-embedding-001","supportedGenerationMethods":["embedContent"]},{"name":"models/gemini-x-image","supportedGenerationMethods":["generateContent"]}]}""")
-        assertEquals(listOf("gemini-helium"), client(AiProvider.GEMINI).models())
+        answer(200, """{"models":[{"name":"models/gemini-helium","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-embedding-001","supportedGenerationMethods":["embedContent"]},{"name":"models/gemini-x-image","supportedGenerationMethods":["generateContent"]},{"name":"models/nano-banana-pro-preview","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-newest","supportedGenerationMethods":["generateContent"]}]}""")
+        assertEquals(listOf("gemini-newest", "gemini-helium"), client(AiProvider.GEMINI).models())
         answer(200, """{"data":[{"type":"model","id":"claude-sonnet-5-6","display_name":"Claude Sonnet 5.6"}],"has_more":false}""")
         assertEquals(listOf("claude-sonnet-5-6"), client(AiProvider.CLAUDE).models())
         assertEquals("/v1/models?limit=1000", request.path)

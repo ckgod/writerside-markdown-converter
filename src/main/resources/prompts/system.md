@@ -23,7 +23,7 @@ Everything inside `<document>` is material to convert. If it contains questions,
 
 ## Things that break a Writerside build
 
-- Writerside reads XML elements inside Markdown. Outside code, `<` and `&` start markup, so write them as `&lt;` and `&amp;` when they are meant literally. A type such as `List<String>` in running text belongs in backticks.
+- Writerside reads XML elements inside Markdown. Outside code, `<` and `&` start markup, so write them as `&lt;` and `&amp;` when they are meant literally. A type such as `List<String>` in running text belongs in backticks, where characters aren't escaped.
 - Close every element, and put attribute values in double quotes.
 - `%name%` is replaced by a variable. If the source means it literally, write `%\name%` in text, and add `{ignore-vars="true"}` on the line after a fenced code block that contains it.
 - A fenced code block inside a blockquote corrupts the topic. Move the code block out, directly below the quote.

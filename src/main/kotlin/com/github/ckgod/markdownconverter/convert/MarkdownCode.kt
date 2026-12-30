@@ -4,12 +4,14 @@ package com.github.ckgod.markdownconverter.convert
  * A Markdown document split into its code and everything else.
  *
  * @property blocks contents of fenced code blocks and `<code-block>` elements
+ * @property inlineCode inline code including its backticks
  * @property prose the document with all code blanked out, line numbers unchanged
  * @property hasOpenFence whether the last fenced code block is never closed
  * @property hasFenceInQuote whether a fenced code block is part of a blockquote
  */
 internal class MarkdownCode private constructor(
     val blocks: List<String>,
+    val inlineCode: List<String>,
     val prose: String,
     val hasOpenFence: Boolean,
     val hasFenceInQuote: Boolean,
@@ -59,10 +61,12 @@ internal class MarkdownCode private constructor(
                 blocks += decodeEntities(CDATA.replace(code) { it.groupValues[1] })
                 start + blank(code) + end
             }
-            val withoutCode = listOf(COMMENT, CDATA, INLINE_CODE).fold(withoutElements) { text, pattern ->
+            val withoutComments = listOf(COMMENT, CDATA).fold(withoutElements) { text, pattern ->
                 pattern.replace(text) { blank(it.value) }
             }
-            return MarkdownCode(blocks, withoutCode, hasOpenFence = fence != null, hasFenceInQuote)
+            val inlineCode = INLINE_CODE.findAll(withoutComments).map { it.value }.toList()
+            val withoutCode = INLINE_CODE.replace(withoutComments) { blank(it.value) }
+            return MarkdownCode(blocks, inlineCode, withoutCode, hasOpenFence = fence != null, hasFenceInQuote)
         }
 
         fun decodeEntities(text: String): String = text
