@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-30
+
 ### Added
 
 - Support for Anthropic Claude, OpenAI, and OpenAI-compatible servers such as OpenRouter, Ollama, and LM Studio, in addition to Google Gemini
@@ -64,7 +66,8 @@
 - Renamed the plugin to 'Writerside Markdown Converter'.
 - Updated the plugin logo and Tool Window icon with a new design.
 
-[Unreleased]: https://github.com/ckgod/writerside-markdown-converter/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/ckgod/writerside-markdown-converter/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/ckgod/writerside-markdown-converter/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/ckgod/writerside-markdown-converter/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/ckgod/writerside-markdown-converter/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/ckgod/writerside-markdown-converter/compare/v2.0.1...v2.0.2
